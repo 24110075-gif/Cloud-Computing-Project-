@@ -105,28 +105,37 @@ Hai thành viên có mảng phụ trách chính riêng nhưng **cùng review Arc
 ## V. CHECKLIST CÔNG VIỆC TUẦN 1
 
 ### A. Phần Cơ bản (Hoàn thành trước)
-- [ ] Tổng hợp kiến thức ACF & ACD (lập `AWS Knowledge Summary`).
-- [ ] Chốt Region (`us-east-1` hoặc `us-west-2`) và hoàn thành **AWS Permission Checklist** cho 8 dịch vụ (`API Gateway`, `Lambda`, `DynamoDB`, `EventBridge Scheduler`, `SNS`, `KMS`, `S3`, `CloudWatch`).
-- [ ] Tạo S3 Bucket (gắn tag `Project`, `Owner`) và chụp Evidence (Account ID, Region, Time).
-- [ ] Hoàn thành **Use Case Diagram** và **Booking / Data Flow** (simulated data).
-- [ ] Hoàn thành **Architecture Diagram** và **Initial Cost Estimate**.
-- [ ] Hoàn thành **Database Design** (PK, SK, GSI, Access Patterns) và **API Design**.
-- [ ] Khởi tạo Git Repository và thống nhất cấu trúc thư mục.
+- [x] Tổng hợp kiến thức ACF & ACD (lập `AWS Knowledge Summary`).
+- [x] Chốt Region (`us-east-1` hoặc `us-west-2`) và hoàn thành **AWS Permission Checklist** cho 8 dịch vụ (`API Gateway`, `Lambda`, `DynamoDB`, `EventBridge Scheduler`, `SNS`, `KMS`, `S3`, `CloudWatch`).
+- [x] Tạo S3 Bucket (gắn tag `Project`, `Owner`) và chụp Evidence (Account ID, Region, Time).
+- [x] Hoàn thành **Use Case Diagram** và **Booking / Data Flow** (simulated data).
+- [x] Hoàn thành **Architecture Diagram** và **Initial Cost Estimate**.
+- [x] Hoàn thành **Database Design** (PK, SK, GSI, Access Patterns) và **API Design**.
+- [x] Khởi tạo Git Repository và thống nhất cấu trúc thư mục.
 
 ### B. Phần Nâng cao (Hoàn thành phần Thiết kế / Chọn phương án)
-- [ ] Chốt thiết kế **Conditional Write** (hoặc `TransactWriteItems`), công thức `Conflict Rate` và công cụ load test (triển khai Tuần 4).
-- [ ] Bổ sung `GET /health` vào API Design và xác định danh sách CloudWatch Alarms + Dashboard (triển khai Tuần 3).
-- [ ] Hoàn thành **Security Design** (phân tách S3 Web Hosting vs dữ liệu bệnh nhân mã hóa KMS).
-- [ ] Xác định phương án **DynamoDB Backup**, **S3 Versioning** và mục tiêu **RTO/RPO** (triển khai Tuần 3–4).
-- [ ] Chốt công cụ IaC (`dev`/`prod` dùng `LabRole`) và phác thảo pipeline **CI/CD** có test matrix + automated rollback (triển khai Tuần 3).
+- [x] Chốt thiết kế **Conditional Write** (hoặc `TransactWriteItems`), công thức `Conflict Rate` và công cụ load test (triển khai Tuần 4).
+- [x] Bổ sung `GET /health` vào API Design và xác định danh sách CloudWatch Alarms + Dashboard (triển khai Tuần 3).
+- [x] Hoàn thành **Security Design** (phân tách S3 Web Hosting vs dữ liệu bệnh nhân mã hóa KMS).
+- [x] Xác định phương án **DynamoDB Backup**, **S3 Versioning** và mục tiêu **RTO/RPO** (triển khai Tuần 3–4).
+- [x] Chốt công cụ IaC (`dev`/`prod` dùng `LabRole`) và phác thảo pipeline **CI/CD** có test matrix + automated rollback (triển khai Tuần 3).
 
 ---
 
 ## VI. KẾT QUẢ CẦN ĐẠT SAU TUẦN 1 (GỘP GỌN THÀNH 6 ĐẦU RA)
 
-1. **AWS Knowledge Summary & Permission Checklist:** Tổng hợp vai trò các dịch vụ + bảng kiểm tra quyền thực tế trên Learner Lab.
-2. **System Design Document:** Gộp Use Case Diagram, Data/Booking Flow, Architecture Diagram, Security Design (KMS/S3), Monitoring/DR Plan và Initial Cost Estimate.
+1. **AWS Knowledge Summary & Permission Checklist:** Tổng hợp vai trò các dịch vụ + bảng kiểm tra quyền thực tế trên Learner Lab (xem [docs/system-design.md](docs/system-design.md)).
+2. **System Design Document:** Gộp Use Case Diagram, Data/Booking Flow, Architecture Diagram, Security Design (KMS/S3), Monitoring/DR Plan và Initial Cost Estimate (xem [docs/system-design.md](docs/system-design.md)).
 3. **Database & API Design:** PK/SK/GSI, Access Patterns, Conditional Write Design và danh sách REST API (bao gồm `GET /health`).
-4. **AWS Environment & Evidence:** Learner Lab, `LabRole`, S3 Bucket (có tag) kèm ảnh chụp đủ Account ID, Region, Thời gian.
+4. **AWS Environment & Evidence:** Learner Lab, `LabRole`, S3 Bucket (có tag) kèm ảnh chụp đủ Account ID, Region, Thời gian trong [docs/evidence/](docs/evidence/).
 5. **Git Repository:** Đã khởi tạo trên GitHub với cấu trúc thư mục chuẩn.
 6. **Weekly Worklog:** Ghi nhận công việc, vai trò, số giờ thực tế (≥ 8h/người), khó khăn và **các phần có AI hỗ trợ**.
+
+---
+
+## VII. WEEKLY WORKLOG TUẦN 1
+
+| Thành viên | Vai trò | Công việc đã thực hiện | Số giờ | Khó khăn / Lưu ý | Phần có AI hỗ trợ |
+|---|---|---|---:|---|---|
+| **Ca Ngọc Tân** (TV1) | Backend, API, IaC & CI/CD | Ôn tập ACF/ACD; kiểm tra Learner Lab (`us-east-1`, `LabRole`) & tạo S3 bucket `cloudcompute-finalproject`; thiết kế API (`/health`, `/doctors`, `/slots`, `/appointments`), viết sẵn khung Lambda handlers (`TransactWriteItems`), SAM template (`dev`/`prod`), CI/CD workflow & unit/load tests; lưu Evidence | 9.0h | Session token Learner Lab hết hạn sau mỗi phiên khi cấu hình CLI/CI-CD | Xem STT 3–4 trong [docs/ai-usage.md](docs/ai-usage.md) |
+| **Phạm Phước Anh** (TV2) | Database, Bảo mật, Hạ tầng AWS & Tài liệu | Ôn tập ACF/ACD/ALPCWAB/ALPMCPB; kiểm tra Learner Lab (`0654-9484-4228`, `us-east-1`, `LabRole`), đối chiếu tài liệu giới hạn Learner Lab (10 concurrent Lambda), tạo S3 bucket `clinic-booking-24110075` (Versioning + tag `Project`/`Owner`); hoàn thiện [docs/system-design.md](docs/system-design.md) (Knowledge, Permission Checklist, Architecture, Database, Security, DR, Cost) & [week_1.md](week_1.md) | 9.0h | Learner Lab giới hạn 10 concurrent Lambda execution environments (cần lưu ý cho Load Test); CMK KMS tốn phí ~\$1/tháng | Xem STT 1–2, 5 trong [docs/ai-usage.md](docs/ai-usage.md) |
