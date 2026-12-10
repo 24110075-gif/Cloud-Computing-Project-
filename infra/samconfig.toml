@@ -1,0 +1,13 @@
+version = 0.1
+
+[dev.deploy.parameters]
+stack_name = "clinic-dev"
+region = "us-east-1"
+resolve_s3 = true
+confirm_changeset = true
+
+[prod.deploy.parameters]
+stack_name = "clinic-prod"
+region = "us-east-1"
+resolve_s3 = true
+confirm_changeset = true
