@@ -1,0 +1,62 @@
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Secrets (NEVER commit AWS keys or .env)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*credentials*
+aws-exports.js
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node.js / Frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.next/
+out/
+
+# AWS SAM / CloudFormation / Serverless
+.aws-sam/
+samconfig.toml.bak
+packaged.yaml
+
+# Terraform (if used)
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Logs & Test Reports
+logs/
+*.log
+reports/
+loadtest-results/
