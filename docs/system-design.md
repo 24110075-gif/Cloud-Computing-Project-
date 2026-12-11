@@ -101,6 +101,65 @@ flowchart LR
     CW -.-> DDB
 ```
 
+### 3.2. Class Diagram
+
+```mermaid
+classDiagram
+    class Doctor {
+        +String doctorId
+        +String name
+        +String specialty
+        +String workingHours
+        +listDoctors()
+    }
+
+    class TimeSlot {
+        +String doctorId
+        +String date
+        +String slotTime
+        +String status
+        +String appointmentId
+        +listAvailableSlots()
+        +lockSlot()
+        +releaseSlot()
+    }
+
+    class Patient {
+        +String patientName
+        +String patientPhone
+    }
+
+    class Appointment {
+        +String appointmentId
+        +String doctorId
+        +String date
+        +String slot
+        +String status
+        +String createdAt
+        +create()
+        +cancel()
+    }
+
+    class AppointmentService {
+        +createAppointment()
+        +getAppointment()
+        +cancelAppointment()
+    }
+
+    class NotificationService {
+        +sendConfirmation()
+        +sendReminder()
+        +sendCancellation()
+    }
+
+    Doctor "1" --> "0..*" TimeSlot : has
+    Patient "1" --> "0..*" Appointment : books
+    TimeSlot "1" --> "0..1" Appointment : reserves
+    AppointmentService ..> Appointment : manages
+    AppointmentService ..> TimeSlot : TransactWriteItems
+    AppointmentService ..> NotificationService : triggers SNS
+```
+
 ---
 
 ## 4. Database & API Design
@@ -112,7 +171,7 @@ flowchart LR
 
 | Thực thể | `PK` | `SK` | `GSI1PK` | Thuộc tính chính |
 |---|---|---|---|---|
-| **Doctor** | `DOCTOR#<doctorId>` | `PROFILE` | — | `name`, `specialty`, `workingHours` |
+| **Doctor** | `DOCTOR#<doctorId>` | `PROFILE` | `DOCTORS` | `name`, `specialty`, `workingHours` |
 | **Time Slot** | `DOCTOR#<doctorId>#DATE#<YYYY-MM-DD>` | `SLOT#<HH:MM>` | — | `status` (`AVAILABLE`/`BOOKED`), `appointmentId`, `updatedAt` |
 | **Appointment** | `APPT#<appointmentId>` | `METADATA` | `DATE#<YYYY-MM-DD>` | `appointmentId`, `doctorId`, `date`, `slot`, `patientName`, `patientPhone`, `status` (`CONFIRMED`/`CANCELLED`), `createdAt` |
 
