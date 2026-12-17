@@ -1,0 +1,6 @@
+﻿{
+    "status":  "healthy",
+    "environment":  "dev",
+    "dynamodb":  "ACTIVE",
+    "timestamp":  "2026-12-17T06:03:34.996160+00:00"
+}

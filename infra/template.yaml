@@ -21,10 +21,9 @@ Parameters:
 
 Globals:
   Function:
-    Runtime: python3.12
+    Runtime: python3.13
     Timeout: 10
     MemorySize: 256
-    Role: !Ref LabRoleArn
     CodeUri: ../backend/src/
     Environment:
       Variables:
@@ -99,6 +98,7 @@ Resources:
     Properties:
       FunctionName: !Sub clinic-health-${Environment}
       Handler: handlers.health.lambda_handler
+      Role: !Ref LabRoleArn
       Events:
         GetHealth:
           Type: HttpApi
@@ -112,6 +112,7 @@ Resources:
     Properties:
       FunctionName: !Sub clinic-doctors-${Environment}
       Handler: handlers.doctors.lambda_handler
+      Role: !Ref LabRoleArn
       Events:
         GetDoctors:
           Type: HttpApi
@@ -125,6 +126,7 @@ Resources:
     Properties:
       FunctionName: !Sub clinic-slots-${Environment}
       Handler: handlers.slots.lambda_handler
+      Role: !Ref LabRoleArn
       Events:
         GetSlots:
           Type: HttpApi
@@ -138,6 +140,7 @@ Resources:
     Properties:
       FunctionName: !Sub clinic-appointments-${Environment}
       Handler: handlers.appointments.lambda_handler
+      Role: !Ref LabRoleArn
       Events:
         CreateAppointment:
           Type: HttpApi
@@ -163,6 +166,7 @@ Resources:
     Properties:
       FunctionName: !Sub clinic-reminder-${Environment}
       Handler: handlers.reminder.lambda_handler
+      Role: !Ref LabRoleArn
       Events:
         DailyReminderSchedule:
           Type: Schedule
