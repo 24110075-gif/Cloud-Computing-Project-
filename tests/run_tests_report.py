@@ -111,7 +111,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run unit tests and export a JSON evidence report.")
     parser.add_argument(
         "--output",
-        default="docs/evidence/CaNgocTan-week2-unit-test-report.json",
+        default="w2-CaNgocTan/CaNgocTan-week2-unit-test-report.json",
         help="Path to write the JSON test report",
     )
     parser.add_argument("--test-dir", default="tests", help="Directory containing test_*.py files")
