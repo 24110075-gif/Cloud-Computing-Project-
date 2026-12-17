@@ -1,0 +1,96 @@
+{
+  "project": "Medical Appointment Scheduling System for a Clinic",
+  "phase": "Week 2 - Component Unit Testing",
+  "member": "Ca Ngoc Tan (TV1)",
+  "timestampUtc": "2026-12-17T03:04:33.273307+00:00",
+  "timestampLocal": "2026-12-17T10:04:33.273314+07:00",
+  "environment": {
+    "pythonVersion": "3.13.15",
+    "os": "Windows-11-10.0.26300-SP0",
+    "testDirectory": "tests"
+  },
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "success": true,
+    "passRatePercent": 100.0,
+    "durationSeconds": 0.0091
+  },
+  "tests": [
+    {
+      "testId": "test_appointments.TestAppointmentsHandler.test_cancel_appointment_success_returns_200",
+      "module": "test_appointments",
+      "className": "TestAppointmentsHandler",
+      "methodName": "test_cancel_appointment_success_returns_200",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 3.79
+    },
+    {
+      "testId": "test_appointments.TestAppointmentsHandler.test_create_appointment_double_booking_returns_409",
+      "module": "test_appointments",
+      "className": "TestAppointmentsHandler",
+      "methodName": "test_create_appointment_double_booking_returns_409",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 0.54
+    },
+    {
+      "testId": "test_appointments.TestAppointmentsHandler.test_create_appointment_missing_fields_returns_400",
+      "module": "test_appointments",
+      "className": "TestAppointmentsHandler",
+      "methodName": "test_create_appointment_missing_fields_returns_400",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 0.14
+    },
+    {
+      "testId": "test_appointments.TestAppointmentsHandler.test_create_appointment_success_returns_201",
+      "module": "test_appointments",
+      "className": "TestAppointmentsHandler",
+      "methodName": "test_create_appointment_success_returns_201",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 0.89
+    },
+    {
+      "testId": "test_handlers.TestClinicHandlers.test_doctors_filters_by_specialty",
+      "module": "test_handlers",
+      "className": "TestClinicHandlers",
+      "methodName": "test_doctors_filters_by_specialty",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 0.67
+    },
+    {
+      "testId": "test_handlers.TestClinicHandlers.test_health_returns_200_when_table_active",
+      "module": "test_handlers",
+      "className": "TestClinicHandlers",
+      "methodName": "test_health_returns_200_when_table_active",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 0.78
+    },
+    {
+      "testId": "test_handlers.TestClinicHandlers.test_reminder_publishes_only_confirmed_appointments",
+      "module": "test_handlers",
+      "className": "TestClinicHandlers",
+      "methodName": "test_reminder_publishes_only_confirmed_appointments",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 1.47
+    },
+    {
+      "testId": "test_handlers.TestClinicHandlers.test_slots_missing_params_returns_400",
+      "module": "test_handlers",
+      "className": "TestClinicHandlers",
+      "methodName": "test_slots_missing_params_returns_400",
+      "description": "",
+      "status": "PASS",
+      "durationMs": 0.19
+    }
+  ]
+}
