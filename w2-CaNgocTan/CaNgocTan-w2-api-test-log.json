@@ -1,0 +1,96 @@
+﻿{
+    "timestamp":  "2026-12-17T13:41:06.1100479+07:00",
+    "apiUrl":  "https://51z8msai25.execute-api.us-east-1.amazonaws.com/dev",
+    "doctors":  {
+                    "doctors":  [
+                                    {
+                                        "doctorId":  "DOC01",
+                                        "PK":  "DOCTOR#DOC01",
+                                        "GSI1PK":  "DOCTORS",
+                                        "workingHours":  "08:00-17:00",
+                                        "name":  "Dr. Nguyen Van An (Simulated)",
+                                        "SK":  "PROFILE",
+                                        "specialty":  "Cardiology"
+                                    }
+                                ],
+                    "count":  1
+                },
+    "slotsBefore":  {
+                        "doctorId":  "DOC01",
+                        "date":  "2026-12-20",
+                        "slots":  [
+                                      {
+                                          "date":  "2026-12-20",
+                                          "slot":  "09:00",
+                                          "PK":  "DOCTOR#DOC01#DATE#2026-12-20",
+                                          "doctorId":  "DOC01",
+                                          "status":  "AVAILABLE",
+                                          "SK":  "SLOT#09:00"
+                                      },
+                                      {
+                                          "date":  "2026-12-20",
+                                          "slot":  "10:00",
+                                          "PK":  "DOCTOR#DOC01#DATE#2026-12-20",
+                                          "status":  "AVAILABLE",
+                                          "doctorId":  "DOC01",
+                                          "SK":  "SLOT#10:00"
+                                      }
+                                  ]
+                    },
+    "createFirst":  {
+                        "statusCode":  201,
+                        "body":  {
+                                     "appointmentId":  "cae4a7aa-69b0-4381-99fb-76c9ee53e55e",
+                                     "status":  "CONFIRMED",
+                                     "doctorId":  "DOC01",
+                                     "date":  "2026-12-20",
+                                     "slot":  "09:00"
+                                 }
+                    },
+    "createDuplicate":  {
+                            "statusCode":  409,
+                            "message":  "409 Conflict verified"
+                        },
+    "getAppointment":  {
+                           "appointment":  {
+                                               "createdAt":  "2026-12-17T06:41:13.588613+00:00",
+                                               "SK":  "METADATA",
+                                               "slot":  "09:00",
+                                               "patientPhone":  "0900000001",
+                                               "doctorId":  "DOC01",
+                                               "patientName":  "Nguyen Van A (Simulated)",
+                                               "PK":  "APPT#cae4a7aa-69b0-4381-99fb-76c9ee53e55e",
+                                               "GSI1PK":  "DATE#2026-12-20",
+                                               "status":  "CONFIRMED",
+                                               "appointmentId":  "cae4a7aa-69b0-4381-99fb-76c9ee53e55e",
+                                               "date":  "2026-12-20"
+                                           }
+                       },
+    "cancelAppointment":  {
+                              "appointmentId":  "cae4a7aa-69b0-4381-99fb-76c9ee53e55e",
+                              "status":  "CANCELLED"
+                          },
+    "slotsAfterCancel":  {
+                             "doctorId":  "DOC01",
+                             "date":  "2026-12-20",
+                             "slots":  [
+                                           {
+                                               "doctorId":  "DOC01",
+                                               "date":  "2026-12-20",
+                                               "updatedAt":  "2026-12-17T06:41:29.612664+00:00",
+                                               "slot":  "09:00",
+                                               "PK":  "DOCTOR#DOC01#DATE#2026-12-20",
+                                               "status":  "AVAILABLE",
+                                               "SK":  "SLOT#09:00"
+                                           },
+                                           {
+                                               "date":  "2026-12-20",
+                                               "slot":  "10:00",
+                                               "PK":  "DOCTOR#DOC01#DATE#2026-12-20",
+                                               "status":  "AVAILABLE",
+                                               "doctorId":  "DOC01",
+                                               "SK":  "SLOT#10:00"
+                                           }
+                                       ]
+                         }
+}
