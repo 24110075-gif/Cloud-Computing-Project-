@@ -1,0 +1,7 @@
+﻿{
+    "apiUrl":  "https://poin38zb9k.execute-api.us-east-1.amazonaws.com/dev",
+    "environment":  "dev",
+    "region":  "us-east-1",
+    "tableName":  "clinic-appointments-dev",
+    "notificationTopicArn":  "arn:aws:sns:us-east-1:065494844228:clinic-notifications-dev"
+}
