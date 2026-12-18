@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinic Booking System (Simulated Data)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Clinic Appointment Booking</h1>
+        <p class="subtitle">Serverless AWS Demo &bull; Simulated Data Only (No Real PII)</p>
+      </div>
+      <div class="health-box">
+        <span id="healthBadge" class="badge badge-muted">Checking /health...</span>
+        <small id="apiEndpointLabel" class="muted"></small>
+      </div>
+    </div>
+  </header>
+
+  <main class="container grid">
+    <!-- Section 1: Select Doctor & Date -->
+    <section class="card">
+      <h2>1. Chọn Bác sĩ &amp; Ngày khám</h2>
+      <div class="form-row">
+        <label for="specialtyFilter">Chuyên khoa</label>
+        <select id="specialtyFilter">
+          <option value="">Tất cả chuyên khoa</option>
+          <option value="Cardiology">Cardiology</option>
+          <option value="Dermatology">Dermatology</option>
+          <option value="Pediatrics">Pediatrics</option>
+        </select>
+      </div>
+
+      <div id="doctorsList" class="doctors-list">
+        <p class="muted">Đang tải danh sách bác sĩ...</p>
+      </div>
+
+      <div class="form-row" style="margin-top: 14px;">
+        <label for="bookingDate">Ngày khám (YYYY-MM-DD)</label>
+        <div class="inline-group">
+          <input type="date" id="bookingDate" />
+          <button type="button" id="loadSlotsBtn" class="btn btn-secondary">Tải khung giờ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Available Slots & Booking Form -->
+    <section class="card">
+      <h2>2. Chọn Khung giờ &amp; Đặt lịch</h2>
+      <p id="selectedDoctorInfo" class="muted">Vui lòng chọn bác sĩ bên trái.</p>
+
+      <div id="slotsGrid" class="slots-grid"></div>
+
+      <form id="bookingForm" class="booking-form">
+        <div class="form-row">
+          <label for="selectedSlotInput">Khung giờ đã chọn</label>
+          <input type="text" id="selectedSlotInput" readonly placeholder="Chọn 1 slot AVAILABLE ở trên" required />
+        </div>
+        <div class="form-row">
+          <label for="patientName">Tên bệnh nhân (Mô phỏng)</label>
+          <input type="text" id="patientName" placeholder="VD: Nguyen Van A (Simulated)" required />
+        </div>
+        <div class="form-row">
+          <label for="patientPhone">Số điện thoại (Mô phỏng)</label>
+          <input type="text" id="patientPhone" placeholder="VD: 0900000001" required />
+        </div>
+        <button type="submit" id="bookBtn" class="btn btn-primary" disabled>Xác nhận đặt lịch (POST /appointments)</button>
+      </form>
+
+      <div id="bookingResult" class="alert hidden"></div>
+    </section>
+
+    <!-- Section 3: Lookup & Cancel Appointment -->
+    <section class="card card-full">
+      <h2>3. Tra cứu &amp; Hủy lịch hẹn</h2>
+      <div class="inline-group">
+        <input type="text" id="lookupId" placeholder="Nhập Appointment ID (UUID)..." />
+        <button type="button" id="lookupBtn" class="btn btn-secondary">Tra cứu (GET)</button>
+        <button type="button" id="cancelBtn" class="btn btn-danger">Hủy lịch (DELETE)</button>
+      </div>
+      <div id="lookupResult" class="alert hidden" style="margin-top: 12px;"></div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>Cloud Computing Project &bull; Group: Domain Apps &bull; Region: us-east-1</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

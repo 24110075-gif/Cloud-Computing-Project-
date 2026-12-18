@@ -73,27 +73,27 @@
 ## IV. CHECKLIST CÔNG VIỆC TUẦN 2
 
 ### 1. Triển khai Core Services trên AWS (`us-east-1`, `LabRole`)
-- [ ] Thống nhất 1 tài khoản AWS Learner Lab chung cho cả nhóm.
-- [ ] Deploy thành công SAM stack `clinic-dev` (`API Gateway`, `Lambda`, `DynamoDB`, `SNS`).
-- [ ] Gắn đầy đủ tag `Project` và `Owner` cho các tài nguyên mới phát sinh.
-- [ ] Seed dữ liệu mô phỏng (`Doctors`, `TimeSlots`) vào DynamoDB (`GSI1PK = "DOCTORS"`).
-- [ ] Cấu hình **SNS Topic & Subscription** (nhận thông báo xác nhận/nhắc lịch/hủy lịch).
-- [ ] Triển khai & kích hoạt **EventBridge Scheduler** (`LabRole`) cho luồng nhắc lịch hẹn.
-- [ ] Hoàn thiện `frontend/` (Booking Web Page) và host lên **S3 Static Web Hosting**.
+- [x] Thống nhất 1 tài khoản AWS Learner Lab chung cho cả nhóm (`0654-9484-4228`).
+- [x] Deploy thành công SAM stack `clinic-dev` (`API Gateway`, `Lambda`, `DynamoDB`, `SNS`).
+- [x] Gắn đầy đủ tag `Project` và `Owner` cho các tài nguyên mới phát sinh.
+- [x] Seed dữ liệu mô phỏng (`Doctors`, `TimeSlots`) vào DynamoDB (`GSI1PK = "DOCTORS"`).
+- [x] Cấu hình **SNS Topic & Subscription** (nhận thông báo xác nhận/nhắc lịch/hủy lịch).
+- [x] Triển khai & kích hoạt **EventBridge Scheduler** (`LabRole`) cho luồng nhắc lịch hẹn.
+- [x] Hoàn thiện `frontend/` (Booking Web Page) và host lên **S3 Static Web Hosting** (`clinic-web-24110075`).
 
 ### 2. Kiểm thử từng thành phần (Component Testing)
-- [ ] Unit tests (`python -m unittest discover -s tests`) pass 100%.
-- [ ] `GET /health` trả về `200 OK` và trạng thái DynamoDB `ACTIVE`.
-- [ ] `GET /doctors` và `GET /slots` trả về đúng dữ liệu bác sĩ & khung giờ đã seed.
-- [ ] `POST /appointments` trả về `201 Created` lần đầu và **`409 Conflict`** khi đặt lại cùng slot.
-- [ ] `GET /appointments/{id}` và `DELETE /appointments/{id}` hoạt động đúng (hủy xong slot mở lại `AVAILABLE`).
-- [ ] EventBridge Scheduler + SNS gửi được thông báo nhắc lịch thành công.
-- [ ] Booking Web Page trên S3 gọi được API Gateway (không lỗi CORS) và hiển thị đúng kết quả.
+- [x] Unit tests (`python -m unittest discover -s tests`) pass 100% (8/8 PASS).
+- [x] `GET /health` trả về `200 OK` và trạng thái DynamoDB `ACTIVE`.
+- [x] `GET /doctors` và `GET /slots` trả về đúng dữ liệu bác sĩ & khung giờ đã seed.
+- [x] `POST /appointments` trả về `201 Created` lần đầu và **`409 Conflict`** khi đặt lại cùng slot.
+- [x] `GET /appointments/{id}` và `DELETE /appointments/{id}` hoạt động đúng (hủy xong slot mở lại `AVAILABLE`).
+- [x] EventBridge Scheduler + SNS gửi được thông báo nhắc lịch thành công (`sent: 1`).
+- [x] Booking Web Page trên S3 gọi được API Gateway (không lỗi CORS) và hiển thị đúng kết quả.
 
 ### 3. Quy chuẩn & Minh chứng (Evidence & Cost)
-- [ ] Chụp ảnh Console/CLI (thấy rõ **Account ID, Region, Thời gian**) cho API Gateway, Lambda, DynamoDB, EventBridge, SNS, S3 Web Hosting và kết quả test → lưu vào `docs/evidence/`.
-- [ ] Kiểm tra chi phí trên Learner Lab, tắt/xóa tài nguyên dư thừa nếu có.
-- [ ] Cập nhật [docs/ai-usage.md](docs/ai-usage.md) và hoàn thành Weekly Worklog + Báo cáo Tuần 2.
+- [x] Chụp ảnh Console/CLI (thấy rõ **Account ID, Region, Thời gian**) cho API Gateway, Lambda, DynamoDB, EventBridge, SNS, S3 Web Hosting và kết quả test → lưu vào `docs/evidence/week2/` và `w2-CaNgocTan/`.
+- [ ] Kiểm tra chi phí trên Learner Lab, tắt/xóa tài nguyên dư thừa nếu có *(nhớ bấm End Lab sau phiên)*.
+- [x] Cập nhật [docs/ai-usage.md](docs/ai-usage.md) và hoàn thành Weekly Worklog + Báo cáo Tuần 2 (`docs/BaoCaoTuan2.docx`).
 
 ---
 
@@ -107,9 +107,9 @@
 
 ---
 
-## VI. WEEKLY WORKLOG TUẦN 2 (MẪU GHI NHẬN)
+## VI. WEEKLY WORKLOG TUẦN 2
 
 | Thành viên | Vai trò | Công việc thực tế đã làm | Số giờ | Khó khăn / Lưu ý | Phần có AI hỗ trợ |
 |---|---|---|---:|---|---|
-| **Ca Ngọc Tân** (TV1) | Backend, API, EventBridge & SNS | *(Điền công việc thực tế Tuần 2)* | *(≥ 8.0h)* | | *(Xem `docs/ai-usage.md`)* |
-| **Phạm Phước Anh** (TV2) | Database, S3 Web Hosting, Frontend & Testing | *(Điền công việc thực tế Tuần 2)* | *(≥ 8.0h)* | | *(Xem `docs/ai-usage.md`)* |
+| **Ca Ngọc Tân** (TV1) | Backend, API, EventBridge & SNS | Chạy unit test (8/8 PASS); sửa `template.yaml` (`Runtime: python3.13`, `Role: !Ref LabRoleArn`), deploy `clinic-dev` trên `851725469257` test `GET /health`, SNS, EventBridge Scheduler (`sent: 1`), các endpoint API (`201`/`409 Conflict`/CORS); hoàn thiện `infra/deploy-shared.ps1`, `backend/seed_data.py` & hướng dẫn kết nối tài khoản chung cho TV2 | 9.5h | Lỗi `Globals.Function.Role` trong SAM, PowerShell 5.1 lột ngoặc kép JSON, token Learner Lab hết hạn theo phiên | Xem STT 6–7 trong [docs/ai-usage.md](docs/ai-usage.md) |
+| **Phạm Phước Anh** (TV2) | Database, S3 Web Hosting, Frontend & Testing | Thống nhất tài khoản chính `0654-9484-4228`; cài AWS CLI & SAM CLI, chạy `deploy-shared.ps1` deploy `clinic-dev`, chạy `seed_data.py` nạp 3 bác sĩ & khung giờ vào `clinic-appointments-dev`; cấu hình SNS Email (`Confirmed`), tạo bucket `clinic-web-24110075` (Static Website Hosting + Bucket Policy + Tag), hoàn thiện `frontend/` (`index.html`, `style.css`, `app.js`), test đặt/hủy lịch, email SNS & `409 Conflict`, lưu đủ minh chứng vào `docs/evidence/week2/` và viết `BaoCaoTuan2.docx` | 9.5h | Lỗi `NoCredentials` khi tạo `.aws/credentials` trên Windows; tách riêng bucket public hosting (`clinic-web-24110075`) với bucket dữ liệu (`clinic-booking-24110075`) | Xem STT 8–9 trong [docs/ai-usage.md](docs/ai-usage.md) |
