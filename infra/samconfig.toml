@@ -5,9 +5,11 @@ stack_name = "clinic-dev"
 region = "us-east-1"
 resolve_s3 = true
 confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
 
 [prod.deploy.parameters]
 stack_name = "clinic-prod"
 region = "us-east-1"
 resolve_s3 = true
 confirm_changeset = true
+capabilities = "CAPABILITY_IAM"

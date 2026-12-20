@@ -4,7 +4,11 @@ param(
     [string]$Region = "us-east-1",
     [string]$ProjectTag = "ClinicBooking",
     [string]$OwnerTag = "TeamDomainApps",
-    [switch]$SkipAccountCheck
+    [string]$KmsKeyArn = "",
+    [ValidateSet("true", "false")]
+    [string]$CreateKmsKey = "false",
+    [switch]$SkipAccountCheck,
+    [switch]$SkipFrontendConfig
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,17 +33,24 @@ sam validate --template-file infra/template.yaml --region $Region
 sam build --template-file infra/template.yaml
 
 Write-Host "`n=== 3. Deploying stack clinic-$Environment ===" -ForegroundColor Cyan
+$paramOverrides = @(
+    "Environment=$Environment",
+    "LabRoleArn=$labRoleArn",
+    "ProjectTag=$ProjectTag",
+    "OwnerTag=$OwnerTag",
+    "CreateKmsKey=$CreateKmsKey"
+)
+if ($KmsKeyArn) {
+    $paramOverrides += "KmsKeyArn=$KmsKeyArn"
+}
+
 sam deploy `
     --config-file infra/samconfig.toml `
     --config-env $Environment `
     --region $Region `
     --capabilities CAPABILITY_IAM `
     --no-confirm-changeset `
-    --parameter-overrides `
-        Environment=$Environment `
-        LabRoleArn=$labRoleArn `
-        ProjectTag=$ProjectTag `
-        OwnerTag=$OwnerTag
+    --parameter-overrides $paramOverrides
 
 Write-Host "`n=== 4. Reading Stack Outputs & Writing frontend/config.json ===" -ForegroundColor Cyan
 $stackName = "clinic-$Environment"
@@ -52,15 +63,19 @@ foreach ($item in $outputsJson) {
 }
 
 $apiUrl = $outputMap["ApiUrl"]
-$frontendConfig = [ordered]@{
-    apiUrl = $apiUrl
-    environment = $Environment
-    region = $Region
-    tableName = $outputMap["TableName"]
-    notificationTopicArn = $outputMap["NotificationTopicArn"]
+if (-not $SkipFrontendConfig) {
+    $frontendConfig = [ordered]@{
+        apiUrl = $apiUrl
+        environment = $Environment
+        region = $Region
+        tableName = $outputMap["TableName"]
+        notificationTopicArn = $outputMap["NotificationTopicArn"]
+    }
+    $frontendConfig | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 "frontend/config.json"
+    Write-Host "Saved frontend/config.json" -ForegroundColor Green
+} else {
+    Write-Host "Skipped updating frontend/config.json" -ForegroundColor Yellow
 }
-$frontendConfig | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 "frontend/config.json"
-Write-Host "Saved frontend/config.json" -ForegroundColor Green
 
 Write-Host "`n=== 5. Smoke Testing GET /health ===" -ForegroundColor Cyan
 $health = Invoke-RestMethod -Uri "$apiUrl/health"

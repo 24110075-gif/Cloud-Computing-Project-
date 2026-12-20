@@ -18,6 +18,22 @@ Parameters:
   OwnerTag:
     Type: String
     Default: TeamDomainApps
+  KmsKeyArn:
+    Type: String
+    Default: ""
+    Description: Optional existing KMS CMK ARN for DynamoDB encryption
+  CreateKmsKey:
+    Type: String
+    Default: "false"
+    AllowedValues:
+      - "true"
+      - "false"
+    Description: Set to true to provision a new KMS CMK via IaC when KmsKeyArn is empty
+
+Conditions:
+  UseExistingKmsKey: !Not [!Equals [!Ref KmsKeyArn, ""]]
+  ShouldCreateKmsKey: !And [!Equals [!Ref CreateKmsKey, "true"], !Equals [!Ref KmsKeyArn, ""]]
+  EnableKmsOnTable: !Or [!Condition UseExistingKmsKey, !Condition ShouldCreateKmsKey]
 
 Globals:
   Function:
@@ -77,11 +93,64 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
+      SSESpecification: !If
+        - EnableKmsOnTable
+        - SSEEnabled: true
+          SSEType: KMS
+          KMSMasterKeyId: !If
+            - UseExistingKmsKey
+            - !Ref KmsKeyArn
+            - !If
+              - ShouldCreateKmsKey
+              - !GetAtt ClinicKmsKey.Arn
+              - !Ref AWS::NoValue
+        - !Ref AWS::NoValue
       Tags:
         - Key: Project
           Value: !Ref ProjectTag
         - Key: Owner
           Value: !Ref OwnerTag
+
+  ClinicKmsKey:
+    Type: AWS::KMS::Key
+    Condition: ShouldCreateKmsKey
+    Properties:
+      Description: !Sub KMS CMK for clinic simulated patient data (${Environment})
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: EnableRootPermissions
+            Effect: Allow
+            Principal:
+              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+            Action: "kms:*"
+            Resource: "*"
+          - Sid: AllowLabRoleUsage
+            Effect: Allow
+            Principal:
+              AWS: !Ref LabRoleArn
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:ReEncrypt*
+              - kms:GenerateDataKey*
+              - kms:DescribeKey
+              - kms:CreateGrant
+            Resource: "*"
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ClinicKmsKeyAlias:
+    Type: AWS::KMS::Alias
+    Condition: ShouldCreateKmsKey
+    Properties:
+      AliasName: !Sub alias/clinic-kms-${Environment}
+      TargetKeyId: !Ref ClinicKmsKey
 
   NotificationTopic:
     Type: AWS::SNS::Topic
@@ -92,6 +161,24 @@ Resources:
           Value: !Ref ProjectTag
         - Key: Owner
           Value: !Ref OwnerTag
+
+  NotificationTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref NotificationTopic
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudWatchAlarmsPublish
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref NotificationTopic
+            Condition:
+              ArnLike:
+                "aws:SourceArn": !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:clinic-*"
 
   HealthFunction:
     Type: AWS::Serverless::Function
@@ -174,6 +261,149 @@ Resources:
             Schedule: rate(1 day)
             Enabled: false
 
+  AppointmentsLambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub clinic-appointments-errors-${Environment}
+      AlarmDescription: !Sub Alert when AppointmentsFunction logs errors (${Environment})
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AppointmentsFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref NotificationTopic
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  AppointmentsLambdaThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub clinic-appointments-throttles-${Environment}
+      AlarmDescription: !Sub Alert when AppointmentsFunction is throttled (${Environment})
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AppointmentsFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref NotificationTopic
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ClinicTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub clinic-dynamodb-throttles-${Environment}
+      AlarmDescription: !Sub Alert when ClinicTable has throttled requests (${Environment})
+      Namespace: AWS/DynamoDB
+      MetricName: ThrottledRequests
+      Dimensions:
+        - Name: TableName
+          Value: !Ref ClinicTable
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref NotificationTopic
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ClinicOperationsDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub clinic-operations-${Environment}
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "API Gateway Requests & Errors (${Environment})",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "metrics": [
+                  ["AWS/ApiGateway", "Count", "ApiId", "${ClinicHttpApi}"],
+                  [".", "4xx", ".", "."],
+                  [".", "5xx", ".", "."]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "API Gateway Latency (ms)",
+                "region": "${AWS::Region}",
+                "stat": "Average",
+                "period": 60,
+                "metrics": [
+                  ["AWS/ApiGateway", "Latency", "ApiId", "${ClinicHttpApi}", {"stat": "Average"}],
+                  ["...", {"stat": "p95"}]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Lambda Invocations, Errors & Throttles",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "metrics": [
+                  ["AWS/Lambda", "Invocations", "FunctionName", "${AppointmentsFunction}"],
+                  [".", "Errors", ".", "."],
+                  [".", "Throttles", ".", "."],
+                  [".", "Invocations", "FunctionName", "${HealthFunction}"],
+                  [".", "Errors", ".", "."]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Lambda Duration (ms) & DynamoDB Capacity",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "${AppointmentsFunction}", {"stat": "Average"}],
+                  ["AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${ClinicTable}", {"stat": "Sum"}],
+                  [".", "ConsumedWriteCapacityUnits", ".", ".", {"stat": "Sum"}],
+                  [".", "ThrottledRequests", ".", ".", {"stat": "Sum"}]
+                ]
+              }
+            }
+          ]
+        }
+
 Outputs:
   ApiUrl:
     Description: Base URL of HTTP API
@@ -184,3 +414,6 @@ Outputs:
   NotificationTopicArn:
     Description: SNS topic ARN for simulated notifications
     Value: !Ref NotificationTopic
+  DashboardName:
+    Description: CloudWatch Operations Dashboard name
+    Value: !Ref ClinicOperationsDashboard
