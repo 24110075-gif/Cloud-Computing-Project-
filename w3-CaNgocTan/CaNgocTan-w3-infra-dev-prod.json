@@ -1,0 +1,57 @@
+﻿{
+    "accountId":  "851725469257",
+    "kmsKey":  {
+                   "Arn":  "arn:aws:kms:us-east-1:851725469257:key/1414dcf8-34d2-4884-8191-4e09a41a4102",
+                   "State":  "Enabled"
+               },
+    "region":  "us-east-1",
+    "timestamp":  "2026-12-20T16:22:22.6125236+07:00",
+    "stacks":  {
+                   "value":  [
+                                 {
+                                     "Name":  "clinic-prod",
+                                     "Status":  "CREATE_COMPLETE"
+                                 },
+                                 {
+                                     "Name":  "clinic-dev",
+                                     "Status":  "UPDATE_COMPLETE"
+                                 }
+                             ],
+                   "Count":  2
+               },
+    "alarms":  {
+                   "value":  [
+                                 {
+                                     "Name":  "clinic-appointments-errors-dev",
+                                     "State":  "OK",
+                                     "Metric":  "Errors"
+                                 },
+                                 {
+                                     "Name":  "clinic-appointments-errors-prod",
+                                     "State":  "OK",
+                                     "Metric":  "Errors"
+                                 },
+                                 {
+                                     "Name":  "clinic-appointments-throttles-dev",
+                                     "State":  "OK",
+                                     "Metric":  "Throttles"
+                                 },
+                                 {
+                                     "Name":  "clinic-appointments-throttles-prod",
+                                     "State":  "OK",
+                                     "Metric":  "Throttles"
+                                 },
+                                 {
+                                     "Name":  "clinic-dynamodb-throttles-dev",
+                                     "State":  "OK",
+                                     "Metric":  "ThrottledRequests"
+                                 },
+                                 {
+                                     "Name":  "clinic-dynamodb-throttles-prod",
+                                     "State":  "OK",
+                                     "Metric":  "ThrottledRequests"
+                                 }
+                             ],
+                   "Count":  6
+               }
+}
