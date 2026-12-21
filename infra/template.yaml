@@ -186,6 +186,9 @@ Resources:
       FunctionName: !Sub clinic-health-${Environment}
       Handler: handlers.health.lambda_handler
       Role: !Ref LabRoleArn
+      Environment:
+        Variables:
+          TABLE_NAME: non-existent-table-for-rollback-test
       Events:
         GetHealth:
           Type: HttpApi

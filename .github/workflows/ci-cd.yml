@@ -2,9 +2,9 @@ name: Serverless CI/CD
 
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, main, test]
   pull_request:
-    branches: [dev, main]
+    branches: [dev, main, test]
   workflow_dispatch:
 
 jobs:
