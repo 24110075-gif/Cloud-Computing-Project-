@@ -5,29 +5,35 @@ on:
     branches: [dev, main]
   pull_request:
     branches: [dev, main]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - uses: aws-actions/setup-sam@v2
       - name: Install dependencies
-        run: pip install -r backend/requirements.txt
+        run: python -m pip install -r backend/requirements.txt
+      - name: Validate SAM template
+        run: sam validate --template-file infra/template.yaml
       - name: Run unit tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
   deploy-and-verify:
     needs: test
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: aws-actions/setup-sam@v2
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -45,20 +51,85 @@ jobs:
             echo "name=dev" >> $GITHUB_OUTPUT
           fi
 
+      - name: Build deploy parameters
+        id: params
+        run: |
+          ENV_NAME="${{ steps.env.outputs.name }}"
+          STACK_NAME="clinic-$ENV_NAME"
+          PARAMS="Environment=$ENV_NAME LabRoleArn=${{ secrets.LAB_ROLE_ARN }} ProjectTag=ClinicBooking OwnerTag=TeamDomainApps"
+
+          if [ "$ENV_NAME" = "dev" ]; then
+            CREATE_KMS="${{ vars.CREATE_KMS_KEY }}"
+            if [ -z "$CREATE_KMS" ]; then
+              CREATE_KMS=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+                --query "Stacks[0].Parameters[?ParameterKey=='CreateKmsKey'].ParameterValue | [0]" \
+                --output text 2>/dev/null || true)
+            fi
+            if [ "$CREATE_KMS" = "true" ]; then
+              PARAMS="$PARAMS CreateKmsKey=true"
+            fi
+          fi
+
+          if [ "$ENV_NAME" = "prod" ]; then
+            KMS_ARN="${{ secrets.KMS_KEY_ARN }}"
+            if [ -z "$KMS_ARN" ]; then
+              KMS_ARN=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+                --query "Stacks[0].Parameters[?ParameterKey=='KmsKeyArn'].ParameterValue | [0]" \
+                --output text 2>/dev/null || true)
+            fi
+            if [ -z "$KMS_ARN" ] || [ "$KMS_ARN" = "None" ] || [ "$KMS_ARN" = "null" ]; then
+              KMS_ARN=$(aws kms describe-key --key-id alias/clinic-kms-dev \
+                --query "KeyMetadata.Arn" --output text 2>/dev/null || true)
+            fi
+            if [ -n "$KMS_ARN" ] && [ "$KMS_ARN" != "None" ] && [ "$KMS_ARN" != "null" ]; then
+              PARAMS="$PARAMS KmsKeyArn=$KMS_ARN"
+            fi
+          fi
+
+          echo "overrides=$PARAMS" >> $GITHUB_OUTPUT
+
       - name: SAM Build & Deploy
         run: |
           sam build --template-file infra/template.yaml
-          sam deploy --stack-name clinic-${{ steps.env.outputs.name }} \
-            --region us-east-1 --resolve-s3 --no-confirm-changeset \
-            --parameter-overrides Environment=${{ steps.env.outputs.name }} LabRoleArn=${{ secrets.LAB_ROLE_ARN }}
+          sam deploy --stack-name "clinic-${{ steps.env.outputs.name }}" \
+            --region us-east-1 --resolve-s3 --capabilities CAPABILITY_IAM \
+            --no-confirm-changeset --no-fail-on-empty-changeset \
+            --parameter-overrides ${{ steps.params.outputs.overrides }}
 
-      - name: Smoke test /health & Rollback on failure
+      - name: Smoke test /health & Automated Rollback on failure
         run: |
-          API_URL=$(aws cloudformation describe-stacks --stack-name clinic-${{ steps.env.outputs.name }} \
+          ENV_NAME="${{ steps.env.outputs.name }}"
+          STACK_NAME="clinic-$ENV_NAME"
+          API_URL=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
             --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$API_URL/health")
+
+          BODY_FILE=$(mktemp)
+          STATUS=$(curl -sS --max-time 15 -o "$BODY_FILE" -w "%{http_code}" "$API_URL/health" || echo "000")
+          echo "Health check HTTP status: $STATUS"
+          cat "$BODY_FILE" || true
+          echo ""
+
           if [ "$STATUS" != "200" ]; then
-            echo "Health check failed ($STATUS). Triggering rollback..."
-            aws cloudformation rollback-stack --stack-name clinic-${{ steps.env.outputs.name }} || true
+            echo "::error::Health check failed ($STATUS). Triggering automated rollback..."
+            ROLLBACK_REF="${{ github.event.before }}"
+            if [ -z "$ROLLBACK_REF" ] || [ "$ROLLBACK_REF" = "0000000000000000000000000000000000000000" ]; then
+              ROLLBACK_REF="HEAD~1"
+            fi
+
+            if git rev-parse --verify "$ROLLBACK_REF" >/dev/null 2>&1; then
+              echo "Rolling back backend/ and infra/ to $ROLLBACK_REF..."
+              git checkout "$ROLLBACK_REF" -- backend/ infra/
+              sam build --template-file infra/template.yaml
+              sam deploy --stack-name "$STACK_NAME" \
+                --region us-east-1 --resolve-s3 --capabilities CAPABILITY_IAM \
+                --no-confirm-changeset --no-fail-on-empty-changeset \
+                --parameter-overrides ${{ steps.params.outputs.overrides }}
+
+              RECOVERED_STATUS=$(curl -sS --max-time 15 -o /dev/null -w "%{http_code}" "$API_URL/health" || echo "000")
+              echo "Post-rollback /health status: $RECOVERED_STATUS"
+            else
+              echo "No previous commit found; attempting CloudFormation stack rollback..."
+              aws cloudformation rollback-stack --stack-name "$STACK_NAME" || true
+            fi
             exit 1
           fi
