@@ -87,16 +87,16 @@
 - [ ] Xác minh **Automated DynamoDB Backups** (PITR Enabled + AWS Backup plan định kỳ).
 
 ### 2. Automated Monitoring & Alerting (CloudWatch)
-- [ ] Kiểm tra endpoint `GET /health` hoạt động ổn định trên cả `dev` và `prod`.
-- [ ] Tạo **CloudWatch Alarms**: Lambda Errors, Lambda Throttles, DynamoDB Capacity (nối SNS).
-- [ ] Tạo **1 Operations Dashboard** duy nhất trên CloudWatch tổng hợp toàn hệ thống.
-- [ ] Test kích hoạt thử ít nhất 1 Alarm và chụp ảnh minh chứng.
+- [x] Kiểm tra endpoint `GET /health` hoạt động ổn định trên cả `dev` và `prod`.
+- [x] Tạo **CloudWatch Alarms**: Lambda Errors, Lambda Throttles, DynamoDB Capacity (nối SNS).
+- [x] Tạo **1 Operations Dashboard** duy nhất trên CloudWatch tổng hợp toàn hệ thống.
+- [x] Test kích hoạt thử ít nhất 1 Alarm và chụp ảnh minh chứng.
 
 ### 3. IaC (`dev`/`prod`) & CI/CD Pipeline
-- [ ] Refactor toàn bộ KMS, CloudWatch Alarms, Dashboard, Backup vào IaC (`infra/template.yaml`).
-- [ ] Deploy & kiểm chứng cả 2 môi trường `dev` và `prod` bằng IaC.
-- [ ] Chạy **CI/CD pipeline** với test matrix trên GitHub Actions thành công.
-- [ ] Kiểm chứng & lưu log/ảnh **Automated Rollback** khi deploy lỗi.
+- [x] Refactor toàn bộ KMS, CloudWatch Alarms, Dashboard, Backup vào IaC (`infra/template.yaml`).
+- [x] Deploy & kiểm chứng cả 2 môi trường `dev` và `prod` bằng IaC.
+- [x] Chạy **CI/CD pipeline** với test matrix trên GitHub Actions thành công.
+- [x] Kiểm chứng & lưu log/ảnh **Automated Rollback** khi deploy lỗi.
 
 ### 4. Quy chuẩn, Commit & Báo cáo
 - [ ] Phân bố commit đều từ Ngày 1 đến Ngày 7 (không dồn 1 ngày).
@@ -110,5 +110,5 @@
 
 | Thành viên | Vai trò | Hạng mục công việc thực tế | Số giờ | Tổng giờ | Link Commit GitHub |
 |---|---|---|---:|---:|---|
-| **Ca Ngọc Tân** (TV1) | IaC (`dev`/`prod`), CI/CD & Rollback | *(Điền từng đầu việc & số giờ thực tế)* | *(...h)* | *(≥ 8.0h)* | *(Dán link commit tương ứng)* |
+| **Ca Ngọc Tân** (TV1) | IaC (`dev`/`prod`), CI/CD & Rollback | 1. Chuẩn hóa IaC KMS/Alarms/Dashboard (`2.5h`)<br>2. Deploy & kiểm chứng `clinic-dev` & `clinic-prod` (`2.0h`)<br>3. Hoàn thiện & chạy CI/CD matrix 3.12/3.13 (`2.0h`)<br>4. Kiểm thử Automated Rollback & phục hồi `/health` (`1.5h`)<br>5. Cập nhật AI Log, báo cáo & hướng dẫn Secrets/Shared (`1.0h`) | 2.5h + 2.0h + 2.0h + 1.5h + 1.0h | **9.0h** | *(Dán link commit tương ứng)* |
 | **Phạm Phước Anh** (TV2) | KMS, CloudWatch, Backup/Versioning & Báo cáo | *(Điền từng đầu việc & số giờ thực tế)* | *(...h)* | *(≥ 8.0h)* | *(Dán link commit tương ứng)* |
