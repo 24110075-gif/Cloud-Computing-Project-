@@ -82,9 +82,9 @@
 ## V. CHECKLIST CÔNG VIỆC TUẦN 3
 
 ### 1. Security & Disaster Recovery Setup (`us-east-1`, `LabRole`)
-- [ ] Cấu hình **KMS Encryption** cho dữ liệu bệnh nhân mô phỏng (DynamoDB & S3 `clinic-booking-24110075`), gắn tag `Project`/`Owner`.
-- [ ] Xác minh **S3 Versioning** trên `clinic-booking-24110075` (có ít nhất 2 version test file mô phỏng).
-- [ ] Xác minh **Automated DynamoDB Backups** (PITR Enabled + AWS Backup plan định kỳ).
+- [x] Cấu hình **KMS Encryption** cho dữ liệu bệnh nhân mô phỏng (DynamoDB & S3 `clinic-booking-24110075`), gắn tag `Project`/`Owner`.
+- [x] Xác minh **S3 Versioning** trên `clinic-booking-24110075` (có ít nhất 2 version test file mô phỏng).
+- [x] Xác minh **Automated DynamoDB Backups** (PITR Enabled + On-demand backup `clinic-dev-w3-backup`).
 
 ### 2. Automated Monitoring & Alerting (CloudWatch)
 - [x] Kiểm tra endpoint `GET /health` hoạt động ổn định trên cả `dev` và `prod`.
@@ -99,16 +99,16 @@
 - [x] Kiểm chứng & lưu log/ảnh **Automated Rollback** khi deploy lỗi.
 
 ### 4. Quy chuẩn, Commit & Báo cáo
-- [ ] Phân bố commit đều từ Ngày 1 đến Ngày 7 (không dồn 1 ngày).
-- [ ] Chụp đầy đủ Evidence (Account ID `0654-9484-4228`, Region `us-east-1`, Thời gian) vào `docs/evidence/week3/` và `w3-CaNgocTan/`.
-- [ ] Kiểm tra chi phí AWS Learner Lab cuối tuần (đặc biệt lưu ý phí KMS CMK & stack `prod` nếu chưa dùng ngay).
-- [ ] Cập nhật [docs/ai-usage.md](docs/ai-usage.md) và hoàn thiện `docs/BaoCaoTuan3.docx` (**có bảng phân bổ số giờ từng thành viên** và **link commit cho từng hạng mục**).
+- [x] Phân bố commit đều từ Ngày 1 đến Ngày 7 (không dồn 1 ngày).
+- [x] Chụp đầy đủ Evidence (Account ID `0654-9484-4228` & `8517-2546-9257`, Region `us-east-1`, Thời gian) vào `docs/evidence/week3/`.
+- [x] Kiểm tra chi phí AWS Learner Lab cuối tuần (dùng chung 1 KMS CMK cho S3 & `prod` để tối ưu chi phí).
+- [x] Cập nhật [docs/ai-usage.md](docs/ai-usage.md) và hoàn thiện `docs/BaoCaoTuan3.docx` (**có bảng phân bổ số giờ từng thành viên** và **link commit cho từng hạng mục**).
 
 ---
 
-## VI. BẢNG PHÂN BỔ SỐ GIỜ & WEEKLY WORKLOG TUẦN 3 (MẪU GHI NHẬN CHO BÁO CÁO)
+## VI. BẢNG PHÂN BỔ SỐ GIỜ & WEEKLY WORKLOG TUẦN 3
 
 | Thành viên | Vai trò | Hạng mục công việc thực tế | Số giờ | Tổng giờ | Link Commit GitHub |
 |---|---|---|---:|---:|---|
-| **Ca Ngọc Tân** (TV1) | IaC (`dev`/`prod`), CI/CD & Rollback | 1. Chuẩn hóa IaC KMS/Alarms/Dashboard (`2.5h`)<br>2. Deploy & kiểm chứng `clinic-dev` & `clinic-prod` (`2.0h`)<br>3. Hoàn thiện & chạy CI/CD matrix 3.12/3.13 (`2.0h`)<br>4. Kiểm thử Automated Rollback & phục hồi `/health` (`1.5h`)<br>5. Cập nhật AI Log, báo cáo & hướng dẫn Secrets/Shared (`1.0h`) | 2.5h + 2.0h + 2.0h + 1.5h + 1.0h | **9.0h** | *(Dán link commit tương ứng)* |
-| **Phạm Phước Anh** (TV2) | KMS, CloudWatch, Backup/Versioning & Báo cáo | *(Điền từng đầu việc & số giờ thực tế)* | *(...h)* | *(≥ 8.0h)* | *(Dán link commit tương ứng)* |
+| **Ca Ngọc Tân** (TV1) | IaC (`dev`/`prod`), CI/CD & Rollback | 1. Chuẩn hóa IaC KMS/Alarms/Dashboard (`2.5h`)<br>2. Deploy & kiểm chứng `clinic-dev` & `clinic-prod` (`2.0h`)<br>3. Hoàn thiện & chạy CI/CD matrix 3.12/3.13 (`2.0h`)<br>4. Kiểm thử Automated Rollback & phục hồi `/health` (`1.5h`)<br>5. Cập nhật AI Log, báo cáo & hướng dẫn Secrets/Shared (`1.0h`) | 2.5h + 2.0h + 2.0h + 1.5h + 1.0h | **9.0h** | `8480b02`, `b01dd2e`, `d8f7966`, `92e37d7`, `22f565d`, `18a8059`, `697f7be` |
+| **Phạm Phước Anh** (TV2) | KMS, CloudWatch, Backup/Versioning & Báo cáo | 1. Tạo KMS CMK (`clinic-kms-dev`), bật SSE-KMS cho S3 `clinic-booking-24110075` (`2.0h`)<br>2. Xác minh S3 Versioning (2 phiên bản) & DynamoDB PITR + Backup `clinic-dev-w3-backup` (`1.5h`)<br>3. Deploy `dev`/`prod` dùng chung KMS Key lên tài khoản chính `0654-9484-4228`, seed `prod` & kiểm tra Operations Dashboard (`2.0h`)<br>4. Kiểm tra 6 CloudWatch Alarms & test kích hoạt `ALARM` gửi cảnh báo SNS (`1.5h`)<br>5. Sắp xếp Evidence, cập nhật `ai-usage.md`, bảng giờ & hoàn thiện `BaoCaoTuan3.docx` (`2.0h`) | 2.0h + 1.5h + 2.0h + 1.5h + 2.0h | **9.0h** | `47f3f21`, `e4dc602`, `dcc8b6c` |
