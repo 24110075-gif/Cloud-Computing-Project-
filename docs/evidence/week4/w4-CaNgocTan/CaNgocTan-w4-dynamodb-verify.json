@@ -1,0 +1,42 @@
+﻿{
+    "Items": [
+        {
+            "patientPhone": {
+                "S": "0900000107"
+            },
+            "date": {
+                "S": "2026-12-30"
+            },
+            "appointmentId": {
+                "S": "fac25852-3a46-4039-ae39-7c0ac6e86946"
+            },
+            "PK": {
+                "S": "APPT#fac25852-3a46-4039-ae39-7c0ac6e86946"
+            },
+            "status": {
+                "S": "CONFIRMED"
+            },
+            "doctorId": {
+                "S": "DOC01"
+            },
+            "createdAt": {
+                "S": "2026-12-28T07:46:17.370157+00:00"
+            },
+            "patientName": {
+                "S": "Simulated Patient 107"
+            },
+            "GSI1PK": {
+                "S": "DATE#2026-12-30"
+            },
+            "SK": {
+                "S": "METADATA"
+            },
+            "slot": {
+                "S": "09:00"
+            }
+        }
+    ],
+    "Count": 1,
+    "ScannedCount": 1,
+    "ConsumedCapacity": null
+}
