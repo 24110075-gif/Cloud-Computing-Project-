@@ -66,14 +66,14 @@
 ## IV. CHECKLIST CÔNG VIỆC TUẦN 4
 
 ### 1. Load Test ≥ 200 Concurrent Requests
-- [ ] Chạy `k6` bắn ≥ 200 concurrent requests vào cùng 1 slot trên `clinic-dev`.
-- [ ] Ghi nhận số liệu vào repo (`docs/evidence/week4/`): tổng request, số `201` (`1`), số `409 Conflict`, `Conflict Rate`, và **0 double booking** trong DynamoDB.
-- [ ] Chụp ảnh CloudWatch Operations Dashboard / Alarms ghi nhận lưu lượng lúc Load Test.
+- [x] Chạy `k6` bắn ≥ 200 concurrent requests vào cùng 1 slot trên `clinic-dev`.
+- [x] Ghi nhận số liệu vào repo (`docs/evidence/week4/`): tổng request `200`, số `201` (`1`), số `409 Conflict` (`199`), `Conflict Rate = 99.5%`, và **0 double booking** trong DynamoDB.
+- [x] Chụp ảnh CloudWatch Operations Dashboard / Alarms ghi nhận lưu lượng lúc Load Test.
 
 ### 2. Disaster Recovery Restore Drill (RTO/RPO)
-- [ ] Khôi phục bảng DynamoDB từ PITR / On-demand Backup (`clinic-dev-w3-backup`), xác minh dữ liệu khôi phục khớp 100%.
-- [ ] Đo & ghi lại **RPO thực tế** (so với mục tiêu ≤ 5 phút) và **RTO thực tế** (so với mục tiêu ≤ 15 phút).
-- [ ] Khôi phục phiên bản cũ (`v1`) của `patients-simulated.json` trên S3 Versioning (`clinic-booking-24110075`).
+- [x] Khôi phục bảng DynamoDB từ PITR (`clinic-appointments-dev` → `clinic-appointments-restored`), xác minh dữ liệu khôi phục khớp 100% (`50` items Scan).
+- [x] Đo & ghi lại **RPO thực tế** (`≤ 1 phút` với PITR, mục tiêu ≤ 5 phút) và **RTO thực tế** (`4 phút 49 giây`, mục tiêu ≤ 15 phút).
+- [x] Khôi phục phiên bản cũ (`v1`) của `patients-simulated.json` trên S3 Versioning (`clinic-booking-24110075` → `v3`, RPO = 0).
 
 ### 3. Cost Optimization, Resource Cleanup & Video Demo
 - [ ] Chụp ảnh & ghi nhận **Final Cost** trên AWS Billing/Cost Explorer.
