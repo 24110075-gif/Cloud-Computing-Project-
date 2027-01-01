@@ -77,7 +77,7 @@
 
 ### 3. Cost Optimization, Resource Cleanup & Video Demo
 - [x] Chụp ảnh & ghi nhận **Final Cost** trên AWS Billing/Cost Explorer (`$1.21` MTD, dự báo `$1.28/tháng`).
-- [x] Quay **Video Demo ≤ 10 phút** (rõ nét, có đủ luồng Booking Web, 409 Conflict, SNS, EventBridge, KMS, CloudWatch, CI/CD, Restore Drill).
+- [x] Quay **Video Demo ≤ 10 phút** (rõ nét, có đủ luồng Booking Web, 409 Conflict, SNS, EventBridge, KMS, CloudWatch, CI/CD, Restore Drill): https://drive.google.com/drive/folders/1s4sx9xNiQ3_nn8MjZNkwojIGRDRdapFR?usp=sharing
 - [x] Xóa tài nguyên sau nghiệm thu (bảng restored, CloudFormation stack `DELETE_COMPLETE`, S3 objects/buckets, schedule xóa KMS key) và chụp ảnh xác nhận cleanup.
 
 ### 4. Báo cáo & Quy chuẩn cuối kỳ
