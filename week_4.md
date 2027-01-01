@@ -76,20 +76,20 @@
 - [x] Khôi phục phiên bản cũ (`v1`) của `patients-simulated.json` trên S3 Versioning (`clinic-booking-24110075` → `v3`, RPO = 0).
 
 ### 3. Cost Optimization, Resource Cleanup & Video Demo
-- [ ] Chụp ảnh & ghi nhận **Final Cost** trên AWS Billing/Cost Explorer.
-- [ ] Quay **Video Demo ≤ 10 phút** (rõ nét, có đủ luồng Booking Web, 409 Conflict, SNS, EventBridge, KMS, CloudWatch, CI/CD, Restore Drill).
-- [ ] Xóa tài nguyên sau nghiệm thu (bảng restored, CloudFormation stack, S3 objects/buckets) và chụp ảnh xác nhận cleanup.
+- [x] Chụp ảnh & ghi nhận **Final Cost** trên AWS Billing/Cost Explorer (`$1.21` MTD, dự báo `$1.28/tháng`).
+- [x] Quay **Video Demo ≤ 10 phút** (rõ nét, có đủ luồng Booking Web, 409 Conflict, SNS, EventBridge, KMS, CloudWatch, CI/CD, Restore Drill).
+- [x] Xóa tài nguyên sau nghiệm thu (bảng restored, CloudFormation stack `DELETE_COMPLETE`, S3 objects/buckets, schedule xóa KMS key) và chụp ảnh xác nhận cleanup.
 
 ### 4. Báo cáo & Quy chuẩn cuối kỳ
-- [ ] Rải commit đều trong tuần, hoàn tất mọi commit **trước giờ nộp**.
-- [ ] Cập nhật [docs/ai-usage.md](docs/ai-usage.md) và bảng phân bổ số giờ từng thành viên (≥ 8h/người).
-- [ ] Hoàn thiện `docs/BaoCaoTuan4.docx` và đưa **kết quả chính từng hạng mục** trực tiếp vào text nộp bài.
+- [x] Rải commit đều trong tuần, hoàn tất mọi commit **trước giờ nộp**.
+- [x] Cập nhật [docs/ai-usage.md](docs/ai-usage.md) và bảng phân bổ số giờ từng thành viên (≥ 8h/người).
+- [x] Hoàn thiện `docs/BaoCaoTuan4.docx` và đưa **kết quả chính từng hạng mục** trực tiếp vào text nộp bài.
 
 ---
 
-## V. BẢNG PHÂN BỔ SỐ GIỜ & WEEKLY WORKLOG TUẦN 4 (MẪU GHI NHẬN)
+## V. BẢNG PHÂN BỔ SỐ GIỜ & WEEKLY WORKLOG TUẦN 4
 
 | Thành viên | Vai trò | Hạng mục công việc thực tế | Số giờ | Tổng giờ | Link Commit GitHub |
 |---|---|---|---:|---:|---|
-| **Ca Ngọc Tân** (TV1) | Load Test 200 concurrent, CI/CD & Demo | *(Điền từng đầu việc & số giờ thực tế)* | *(...h)* | *(≥ 8.0h)* | *(Dán link commit tương ứng)* |
-| **Phạm Phước Anh** (TV2) | Restore Drill (RTO/RPO), Cost/Cleanup & Báo cáo | *(Điền từng đầu việc & số giờ thực tế)* | *(...h)* | *(≥ 8.0h)* | *(Dán link commit tương ứng)* |
+| **Ca Ngọc Tân** (TV1) | Load Test 200 concurrent, CI/CD & Demo | 1. Chuẩn bị & chạy Load Test `k6` 200 concurrent (`1` thành công, `199` Conflict, `0` double booking) (`2.5h`)<br>2. Đối chiếu DynamoDB & chạy unit tests 8/8 PASS (`2.0h`)<br>3. Viết hướng dẫn CloudWatch & phối hợp kịch bản Demo (`2.0h`)<br>4. Cập nhật `ai-usage.md` & rà soát tài liệu Tuần 4 (`2.0h`) | 2.5h + 2.0h + 2.0h + 2.0h | **8.5h** | `fa600f1`, `0e32a96`, `999f467` |
+| **Phạm Phước Anh** (TV2) | Restore Drill (RTO/RPO), Cost/Cleanup, Demo & Báo cáo | 1. Lập kế hoạch `week_4.md` & chuẩn bị thư mục minh chứng (`1.5h`)<br>2. Chạy `k6` đẩy metric CloudWatch `0654-9484-4228` & Restore Drill (DynamoDB PITR `RTO 4m49s`/`RPO ≤ 1m`, S3 Versioning `RPO=0`) (`2.5h`)<br>3. Cập nhật GitHub Secrets chạy xanh CI/CD, seed lịch & quay Video Demo ≤ 10 phút (`3.0h`)<br>4. Chụp Final Cost (`$1.21`), dọn tài nguyên (`DELETE_COMPLETE`), cập nhật `ai-usage.md` & viết `BaoCaoTuan4.docx` (`2.0h`) | 1.5h + 2.5h + 3.0h + 2.0h | **9.0h** | `b591d8b`, `5be6b33`, `69598f9`, `1f0b95b` |
